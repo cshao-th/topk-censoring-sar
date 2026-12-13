@@ -4,19 +4,19 @@ R code for the MSc thesis *Top-K Nomination Censoring in Spatial Autoregressive 
 
 ## Requirements
 
-- R 4.x (the thesis results were produced with R <!-- fill in: run R.version.string -->)
-- Packages: `igraph` (networks), `Matrix` (sparse algebra), `AER` (the `ivreg` check)
+- R 4.4.1 (2024-06-14) on Windows; later 4.x versions should also work
+- Packages: `igraph` (networks), `Matrix` (sparse algebra), `AER` (the `ivreg` check), `haven` (reads the `.dta` files of Section 9.2)
 
 ```r
-install.packages(c("igraph", "Matrix", "AER"))
+install.packages(c("igraph", "Matrix", "AER", "haven"))
 ```
 
 ## Layout
 
 ```
 R/        the scripts listed below
-data/     NOT included: see "Data" below
-output/   results saved by the scripts as timestamped .rds files
+data/     not included: see "Data" below
+results/  results saved by the scripts as .rds files (for example semi_synthetic_banerjee_partial.rds)
 ```
 
 Run every script from the repository root (for example `Rscript R/functions_only_v2.R`, or `source()` it from an R session whose working directory is the repository root). Paths inside the scripts are relative to the root.
@@ -63,8 +63,8 @@ On a laptop, one replication at n = 800 takes 0.6 s for the two original compone
 
 The data are not included in this repository.
 
-- **Village networks** (Section 9.1): Banerjee, Chandrasekhar, Duflo and Jackson (2013), *The diffusion of microfinance*, Science 341(6144). Download the replication package and place the network files under `data/banerjee/`. <!-- fill in: the exact files the script reads -->
-- **Household survey** (Section 9.2): the file `0422survey.dta` from the replication package of Cai, de Janvry and Sadoulet (2015). Place it under `data/cai/`. <!-- fill in: confirm the source and the path used in cai_application.R -->
+- **Village networks** (Section 9.1): Banerjee, Chandrasekhar, Duflo and Jackson (2013), *The diffusion of microfinance*, Science 341(6144). Download their replication data and keep the folder `Data/1. Network Data/Adjacency Matrices/`, which holds one file per relation and village, named `adj_<relation>_vilno_<v>.csv`. The script `semi_synthetic_banerjee.R` reads the individual-level matrices for the relations `allVillageRelationships` (the union of all relations) and `borrowmoney`; set `DATA_DIR` at the top of the script to the path of that folder. The household-level matrices (`adj_<relation>_HH_vilno_<v>.csv`, `LEVEL = "_HH"`) are not used in the thesis.
+- **Household survey** (Section 9.2): Cai, de Janvry and Sadoulet (2015), *Social networks and the decision to insure*, American Economic Journal: Applied Economics 7(2). Download their replication package and set `CAI_DIR` at the top of `cai_application.R` to the folder that holds `0422allinforawnet.dta` (the friend nominations) and `0422survey.dta` (the household survey); the two files may also sit in a `dta` subfolder of it. The script reads them with `read_dta` from the `haven` package.
 
 ## Citation
 
