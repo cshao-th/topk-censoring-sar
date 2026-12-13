@@ -19,7 +19,7 @@ data/     not included: see "Data" below
 results/  results saved by the scripts as .rds files (for example semi_synthetic_banerjee_partial.rds)
 ```
 
-Run every script from the repository root (for example `Rscript R/functions_only_v2.R`, or `source()` it from an R session whose working directory is the repository root). Paths inside the scripts are relative to the root.
+Run the scripts from an R session whose working directory is `R/` (`setwd("R")` from the repository root), with `source("functions_only_v2.R")` and so on, because the scripts source each other by file name. Data paths (`DATA_DIR`, `CAI_DIR`) are set at the top of the two data scripts and are relative to `R/`.
 
 ## Scripts and what they produce
 
@@ -28,6 +28,7 @@ Table and figure numbers refer to the thesis.
 | script | produces |
 |---|---|
 | `functions_only_v2.R` | estimators, pseudo-true 2SLS value, retention, networks; Table 2 and the estimator columns of Table 4. Sourced by the other scripts. |
+| `gmm_lee_v3.R` | two-step GMM estimator and moment preparation (`gmm_prep`); sourced by the two GMM scripts |
 | `gmm_pseudo_true.R`, `gmm_quad_only.R` | GMM and Q-GMM pseudo-true values and simulations; Tables 2, 3, C.3, C.5, C.6 |
 | `clustering_mechanism_tables.R` | Tables 5, C.1 |
 | `night_optional.R` (job A) | Table C.8 |
@@ -47,9 +48,17 @@ Table and figure numbers refer to the thesis.
 
 ## Running order
 
-1. `functions_only_v2.R` defines the functions and the baseline networks; the other scripts source it.
-2. The synthetic-network scripts can then be run in any order.
-3. `semi_synthetic_banerjee.R` and `cai_application.R` need the data described below.
+Most scripts begin with a `Run after:` line naming the scripts they need. The dependencies are:
+
+1. `functions_only_v2.R` first in every session. It defines the networks, the retention rule, the 2SLS limit and the helpers, and it clears the workspace (`rm(list = ls())`), so run it before anything else.
+2. Then `detection_tool_v6.R` (estimators, Hausman and Bierens-X components, the two baseline networks `nets`) and after it `detection_tool_v7.R` (at-cap component, the power-law network `PLa`, the combination rule). Sourcing `detection_tool_v6.R` also runs its validation block (`stage_A`), which prints a few checks and takes under a minute.
+3. The GMM scripts need, in this order: `gmm_lee_v3.R`, `gmm_pseudo_true.R`, `gmm_quad_only.R`.
+4. `mdg_297_check.R` reads the result file of `at_cap_group_size_check_v2.R`, so it runs after that script.
+5. Every other script runs after steps 1 and 2, in any order.
+
+`semi_synthetic_banerjee.R` and `cai_application.R` also need the data described below.
+
+Scripts that save to `results/` do so through `save_result()`; `at_cap_group_size_check_v2.R`, `threshold15_sensitivity_v2.R` and `lambda_star_curve.R` write their result files and the figure to the working directory instead.
 
 ## Seeds
 
@@ -63,8 +72,8 @@ On a laptop, one replication at n = 800 takes 0.6 s for the two original compone
 
 The data are not included in this repository.
 
-- **Village networks** (Section 9.1): Banerjee, Chandrasekhar, Duflo and Jackson (2013), *The diffusion of microfinance*, Science 341(6144). Download their replication data and keep the folder `Data/1. Network Data/Adjacency Matrices/`, which holds one file per relation and village, named `adj_<relation>_vilno_<v>.csv`. The script `semi_synthetic_banerjee.R` reads the individual-level matrices for the relations `allVillageRelationships` (the union of all relations) and `borrowmoney`; set `DATA_DIR` at the top of the script to the path of that folder. The household-level matrices (`adj_<relation>_HH_vilno_<v>.csv`, `LEVEL = "_HH"`) are not used in the thesis.
-- **Household survey** (Section 9.2): Cai, de Janvry and Sadoulet (2015), *Social networks and the decision to insure*, American Economic Journal: Applied Economics 7(2). Download their replication package and set `CAI_DIR` at the top of `cai_application.R` to the folder that holds `0422allinforawnet.dta` (the friend nominations) and `0422survey.dta` (the household survey); the two files may also sit in a `dta` subfolder of it. The script reads them with `read_dta` from the `haven` package.
+- **Village networks** (Section 9.1): Banerjee, Chandrasekhar, Duflo and Jackson (2013), *The diffusion of microfinance*, Science 341(6144). Download their replication data; the folder `Data/1. Network Data/Adjacency Matrices/` holds one file per relation and village, named `adj_<relation>_vilno_<v>.csv`. Copy these files to `data/banerjee/` (the default `DATA_DIR` in the script, relative to `R/`, is `../data/banerjee`) or set `DATA_DIR` to the folder. The script `semi_synthetic_banerjee.R` reads the individual-level matrices for the relations `allVillageRelationships` (the union of all relations) and `borrowmoney`; set `DATA_DIR` at the top of the script to the path of that folder. The household-level matrices (`adj_<relation>_HH_vilno_<v>.csv`, `LEVEL = "_HH"`) are not used in the thesis.
+- **Household survey** (Section 9.2): Cai, de Janvry and Sadoulet (2015), *Social networks and the decision to insure*, American Economic Journal: Applied Economics 7(2). Download their replication package and copy `0422allinforawnet.dta` (the friend nominations) and `0422survey.dta` (the household survey) to `data/cai/` (the default `CAI_DIR` in the script, relative to `R/`, is `../data/cai`), or set `CAI_DIR` to the folder that holds them; the two files may also sit in a `dta` subfolder of it. The script reads them with `read_dta` from the `haven` package.
 
 ## Citation
 
